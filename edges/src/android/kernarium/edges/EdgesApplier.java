@@ -240,8 +240,12 @@ final class EdgesApplier implements EdgesPorts {
                     TypedValue.COMPLEX_UNIT_PX, null);
             // shape.top is only ever non-null on portrait phones (EdgesShape.legalChecked
             // rejects top pieces on landscape displays and large screens >= 600dp).
+            // Setting the status bar height to top + bottom puts its vertical midpoint
+            // at (top + bottom) / 2, centering the clock and status icons exactly on the
+            // Dynamic Island (for a notch, top == 0 so this stays equal to bottom).
             if (shape.top != null && shape.top[3] > 0) {
-                overlay.setResourceValue("android:dimen/status_bar_height_portrait", (float) shape.top[3],
+                int barHeight = shape.top[1] + shape.top[3];
+                overlay.setResourceValue("android:dimen/status_bar_height_portrait", (float) barHeight,
                         TypedValue.COMPLEX_UNIT_PX, null);
             }
         } catch (RuntimeException e) {
