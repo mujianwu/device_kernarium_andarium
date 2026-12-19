@@ -238,6 +238,12 @@ final class EdgesApplier implements EdgesPorts {
                     TypedValue.COMPLEX_UNIT_PX, null);
             overlay.setResourceValue("android:dimen/rounded_corner_content_padding", (float) shape.padding,
                     TypedValue.COMPLEX_UNIT_PX, null);
+            // shape.top is only ever non-null on portrait phones (EdgesShape.legalChecked
+            // rejects top pieces on landscape displays and large screens >= 600dp).
+            if (shape.top != null && shape.top[3] > 0) {
+                overlay.setResourceValue("android:dimen/status_bar_height_portrait", (float) shape.top[3],
+                        TypedValue.COMPLEX_UNIT_PX, null);
+            }
         } catch (RuntimeException e) {
             throw new EdgesException("build " + slot, e);
         }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Fallback status bar height for portrait phone UI matching iOS HIG
+         Dynamic Island status bar height (54 pt). Overridden dynamically by
+         KernariumEdges when the host supplies an exact top cutout geometry. -->
+    <dimen name="status_bar_height_portrait">54dp</dimen>
+</resources>
