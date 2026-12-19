@@ -62,14 +62,14 @@ class DarwinDevice : public EthernetDevice {
  public:
   DarwinDevice() : EthernetDevice(new DarwinRecoveryUI, kInterface) {}
 
-  void InitDevice() override {
+  void PreRecovery() override {
     android::base::unique_fd fd(socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0));
     if (fd < 0) {
       PLOG(ERROR) << "Failed to open socket";
     } else if (SetInterfaceAddress(fd, SIOCSIFADDR, kAddress)) {
       SetInterfaceAddress(fd, SIOCSIFNETMASK, kNetmask);
     }
-    EthernetDevice::InitDevice();
+    EthernetDevice::PreRecovery();
   }
 };
 
