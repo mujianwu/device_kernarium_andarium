@@ -891,4 +891,21 @@ PRODUCT_PRODUCT_PROPERTIES += \
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.lmk.gpu_reclaim=true
 
+# MikuUI installs custom fonts (Arvo-*) and ro.miku.* / dalvik.vm.systemuicompilerfilter
+# properties into system, which triggers generic_system.mk's artifact path requirement.
+PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+    system/fonts/Arvo-Bold.ttf \
+    system/fonts/Arvo-BoldItalic.ttf \
+    system/fonts/Arvo-Italic.ttf \
+    system/fonts/Arvo-Regular.ttf \
+    system/etc/init/init.miku.performance_mode.rc
+PRODUCT_ARTIFACT_PATH_REQUIREMENT_SYSPROP_ALLOWED_LIST += \
+    dalvik.vm.systemuicompilerfilter \
+    debug.sf.enable_transaction_tracing \
+    persist.sys.strictmode.disable \
+    ro.miku.buildtype \
+    ro.miku.maintainer \
+    ro.miku.version
+PRODUCT_ENFORCE_ARTIFACT_PATH_REQUIREMENTS := relaxed
+
 PRODUCT_IGNORE_ALL_ANDROIDMK := true
