@@ -255,3 +255,6 @@ BOARD_AVB_BOOT_KEY_PATH :=
 BOARD_AVB_BOOT_ALGORITHM :=
 BOARD_AVB_INIT_BOOT_KEY_PATH :=
 BOARD_AVB_INIT_BOOT_ALGORITHM :=
+
+# The Android UML ELF kernel is supplied externally; skip vendor/miku/build/tasks/kernel.mk.
+TARGET_NO_KERNEL := true
