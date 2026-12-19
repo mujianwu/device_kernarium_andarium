@@ -138,4 +138,4 @@ The resulting `system.img` and `partition-layout.json` are paired with Kernarium
 
 ## License
 
-Derived from [imxieyi/Kernarium](https://github.com/imxieyi/Kernarium), licensed under GPL-2.0-or-later except where individual files carry different SPDX license headers (such as Apache-2.0).
+Licensed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`), matching the SPDX headers in the imported `android/lineage-24/overlay/` files from [imxieyi/Kernarium](https://github.com/imxieyi/Kernarium).
