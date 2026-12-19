@@ -113,6 +113,26 @@ lunch miku_andarium-cp2a-userdebug
 m -j$(nproc) systemimage systemextimage productimage vendorimage odmimage initbootimage recoveryimage
 ```
 
+### Portrait status bar on phones
+
+In whole-screen mode, KernariumEdges mirrors the space above a floating cutout below it.
+Android 17 SystemBarUtils reads `status_bar_height_default`. The helper sets this and
+`status_bar_height_portrait` for the `port` configuration only. A 28–101 px island
+on an 804×1748 display yields a 129 px bar. The cutout and touch coordinates stay unchanged.
+The helper checks the resolved default height when reusing an overlay after an upgrade.
+
+This change ships in `system_ext` through `KernariumEdges.apk`. It needs no framework patch.
+On a rebuilt guest, check the portrait value with `cmd overlay lookup android android:dimen/status_bar_height_default`
+and verify icon alignment after rotating to landscape and back.
+
+To run the geometry and upgrade regression test from this repository with a JDK and Bash:
+
+```bash
+classes=$(mktemp -d)
+javac -d "$classes" edges/src/android/kernarium/edges/Edges{Request,Shape,Verifier}.java edges/tests/IslandBarTest.java
+java -cp "$classes" android.kernarium.edges.IslandBarTest
+```
+
 ## Packaging Static GPT `system.img` & `partition-layout.json`
 
 After building, compose the UML `init_boot.img` (stripping `modprobe` / `snapuserd*` and adding `config/fstab.uml` at `first_stage_ramdisk/system/etc/fstab.uml`) and assemble the static GPT disk using Kernarium's `android/lineage-24/tools/ubd-disk.py`:

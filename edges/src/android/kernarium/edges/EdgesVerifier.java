@@ -38,6 +38,8 @@ final class EdgesVerifier {
         final int[][] center = new int[4][];
         /** The corner padding of the status bar's content in pixels. */
         int padding;
+        /** Resolved portrait status_bar_height_default, checked only for floating cutouts. */
+        int islandBarHeight;
         /** The display's density, and its largest mode in physical pixels (rotation 0): what the shape depends on. */
         int densityDpi;
         int maxWidth;
@@ -364,6 +366,7 @@ final class EdgesVerifier {
             out.center[corner] = cornerCenter(corner, out.radius[corner], out.width, out.height);
         }
         out.padding = shape.bodyPadding;
+        out.islandBarHeight = shape.islandBarHeight;
         return out;
     }
 
@@ -432,6 +435,9 @@ final class EdgesVerifier {
                             + expect[0] + "," + expect[1];
                 }
             }
+        }
+        if (want.islandBarHeight > 0 && actual.islandBarHeight != want.islandBarHeight) {
+            return "portrait status bar height " + actual.islandBarHeight + " is not " + want.islandBarHeight;
         }
         if (actual.padding < want.padding || actual.padding > want.padding + TOLERANCE) {
             return "padding " + actual.padding + " is not " + want.padding;

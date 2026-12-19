@@ -7,6 +7,8 @@ import android.content.om.OverlayIdentifier;
 import android.content.om.OverlayInfo;
 import android.content.om.OverlayManager;
 import android.content.om.OverlayManagerTransaction;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Handler;
@@ -238,15 +240,16 @@ final class EdgesApplier implements EdgesPorts {
                     TypedValue.COMPLEX_UNIT_PX, null);
             overlay.setResourceValue("android:dimen/rounded_corner_content_padding", (float) shape.padding,
                     TypedValue.COMPLEX_UNIT_PX, null);
-            // shape.top is only ever non-null on portrait phones (EdgesShape.legalChecked
-            // rejects top pieces on landscape displays and large screens >= 600dp).
-            // Setting the status bar height to top + bottom puts its vertical midpoint
-            // at (top + bottom) / 2, centering the clock and status icons exactly on the
-            // Dynamic Island (for a notch, top == 0 so this stays equal to bottom).
-            if (shape.top != null && shape.top[3] > 0) {
-                int barHeight = shape.top[1] + shape.top[3];
-                overlay.setResourceValue("android:dimen/status_bar_height_portrait", (float) barHeight,
-                        TypedValue.COMPLEX_UNIT_PX, null);
+            // Android 17 SystemBarUtils uses the default dimension for both the window and
+            // the view. Match the product overlay's "port" qualifier for legacy consumers too.
+            if (shape.islandBarHeight > 0) {
+                overlay.setResourceValue("android:dimen/status_bar_height_default", (float) shape.islandBarHeight,
+                        TypedValue.COMPLEX_UNIT_PX, "port");
+            }
+            if (shape.top != null) {
+                int height = shape.islandBarHeight > 0 ? shape.islandBarHeight : shape.top[3];
+                overlay.setResourceValue("android:dimen/status_bar_height_portrait", (float) height,
+                        TypedValue.COMPLEX_UNIT_PX, "port");
             }
         } catch (RuntimeException e) {
             throw new EdgesException("build " + slot, e);
@@ -299,15 +302,24 @@ final class EdgesApplier implements EdgesPorts {
     }
 
     /**
-     * What the display shows now, in its own rotation: its geometry from one copy of the display's information
-     * ({@link #snapshot}) and the corner padding that its resources resolve. The padding is a read of its own, so a change of the
-     * display can fall between the two, and a reading of the geometry before it with the padding after it is the state of no
-     * display. The geometry is read again after the padding: when the two copies differ the reading is marked
-     * {@link EdgesVerifier.Observed#changed} and says nothing.
+     * Read the display geometry on both sides of the framework resource lookups. A rotation
+     * or mode change during those lookups makes this sample inconclusive.
      */
     private EdgesVerifier.Observed observe() {
         EdgesVerifier.Observed out = geometry(snapshot());
-        out.padding = cornerPadding();
+        Resources resources = context.getResources();
+        out.padding = dimension(resources, PADDING_RESOURCE);
+        // The old overlay may still have the correct cutout after an upgrade. Verify the
+        // portrait resource even when the first check happens while the phone is rotated.
+        int[] top = out.bounds[EdgesVerifier.rotatedEdge(EdgesVerifier.TOP, out.rotation)];
+        if (top != null) {
+            if (resources.getConfiguration().orientation != Configuration.ORIENTATION_PORTRAIT) {
+                Configuration portrait = new Configuration();
+                portrait.orientation = Configuration.ORIENTATION_PORTRAIT;
+                resources = context.createConfigurationContext(portrait).getResources();
+            }
+            out.islandBarHeight = dimension(resources, "status_bar_height_default");
+        }
         out.changed = !out.sameDisplay(geometry(snapshot()));
         return out;
     }
@@ -342,14 +354,9 @@ final class EdgesApplier implements EdgesPorts {
         return out;
     }
 
-    /**
-     * The framework's corner padding as the helper's own resources show it, which follow an overlay of the framework a
-     * moment after the display does. The resource is private to the framework (no symbol of its generated R), so it is
-     * found by name; a resource that is not found reads as -1, which no shape accepts.
-     */
-    private int cornerPadding() {
-        android.content.res.Resources resources = context.getResources();
-        int id = resources.getIdentifier(PADDING_RESOURCE, "dimen", TARGET);
+    /** Read private framework dimensions by name. A missing resource must fail verification. */
+    private static int dimension(Resources resources, String name) {
+        int id = resources.getIdentifier(name, "dimen", TARGET);
         return id == 0 ? -1 : resources.getDimensionPixelSize(id);
     }
 

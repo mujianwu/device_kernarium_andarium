@@ -67,6 +67,8 @@ final class EdgesShape {
         final int radiusTop;
         final int radiusBottom;
         final int padding;
+        /** Portrait height in current pixels for a floating cutout, or zero to keep the framework default. */
+        final int islandBarHeight;
         /** The required bounds {left, top, right, bottom} in current pixels at rotation 0, or null. */
         final int[] top;
         final int[] bottom;
@@ -79,11 +81,12 @@ final class EdgesShape {
         final int height;
 
         Shape(String cutout, int radiusTop, int radiusBottom, int padding, int[] top, int[] bottom,
-                int bodyRadiusTop, int bodyRadiusBottom, int bodyPadding, int width, int height) {
+                int bodyRadiusTop, int bodyRadiusBottom, int bodyPadding, int width, int height, int islandBarHeight) {
             this.cutout = cutout;
             this.radiusTop = radiusTop;
             this.radiusBottom = radiusBottom;
             this.padding = padding;
+            this.islandBarHeight = islandBarHeight;
             this.top = top;
             this.bottom = bottom;
             this.bodyRadiusTop = bodyRadiusTop;
@@ -240,7 +243,14 @@ final class EdgesShape {
         }
         int radiusTop = ceilDiv(body.rt * maxW, w);
         int radiusBottom = ceilDiv(body.rb * maxW, w);
-        return new Shape(out.toString(), radiusTop, radiusBottom, body.pad, top, bottom, body.rt, body.rb, body.pad, w, h);
+        // Mirror the gap above a floating cutout below it. A small camera must not shrink the 24dp bar.
+        int islandBarHeight = 0;
+        if (top != null && top[1] > 0) {
+            int minimum = Math.round(24f * display.densityDpi / 160f);
+            islandBarHeight = Math.max(minimum, top[1] + top[3]);
+        }
+        return new Shape(out.toString(), radiusTop, radiusBottom, body.pad, top, bottom,
+                body.rt, body.rb, body.pad, w, h, islandBarHeight);
     }
 
     private static int floorDiv(long value, long by) {
